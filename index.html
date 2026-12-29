@@ -1,0 +1,2307 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src https://cdn.jsdelivr.net https://modelscope.cn https://*.modelscope.cn; style-src 'unsafe-inline'"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20stroke%3D%22none%22%3E%0A%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%23486895%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M7%206h13v12l-7%208H7z%22/%3E%0A%3Cpath%20stroke%3D%22%23486895%22%20stroke-width%3D%222%22%20d%3D%22M10%2011h7m-7%204h5m-5%204h3%22/%3E%0A%3Cpath%20fill%3D%22%23bddfff%22%20d%3D%22M14%2026L27%209l-2%2012-5-1z%22/%3E%0A%3C/svg%3E"
+    />
+    <title>脱稿 · 背稿练习</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1020px;
+        padding: 0 4% 50px;
+        background: #f6f5ef;
+        color: #213f39;
+        font: 15px/1.65 system-ui;
+      }
+      header,
+      nav,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 25px 0;
+        border-bottom: 1px solid #dadfd6;
+      }
+      strong {
+        font: bold 25px serif;
+        letter-spacing: 3px;
+      }
+      strong:before {
+        content: "❧";
+        color: #d17742;
+        margin-right: 8px;
+      }
+      b {
+        font: 600 21px monospace;
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input {
+        background: white;
+        border: 1px solid #d9ded6;
+        border-radius: 10px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #408273;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .on,
+      .go {
+        background: #205e50;
+        color: white;
+        border-color: transparent;
+      }
+      .push {
+        margin-left: auto;
+      }
+      nav {
+        margin: 24px 0 16px;
+      }
+      nav button {
+        background: none;
+        border: none;
+        font-weight: 600;
+      }
+      main,
+      dialog {
+        background: #fffefa;
+        border: 1px solid #e3e2d9;
+        border-radius: 21px;
+        padding: clamp(16px, 4vw, 40px);
+        box-shadow: 0 12px 36px #364d3910;
+        color: inherit;
+      }
+      dialog {
+        width: min(740px, 95%);
+      }
+      dialog::backdrop {
+        background: #142d2877;
+      }
+      article {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          22px/2.05 Georgia,
+          "Songti SC",
+          "SimSun",
+          serif;
+        min-height: 190px;
+        margin: 24px 0;
+      }
+      small,
+      #info {
+        color: #6c8076;
+        font-size: 14px;
+      }
+      .blank {
+        background: #e0eee7;
+        border: 0;
+        border-bottom: 2px solid #82ac98;
+        border-radius: 5px;
+        padding: 1px 10px;
+        margin: 0 3px;
+        font: 16px/1.8 system-ui;
+      }
+      .hot {
+        color: #b05d29;
+        background: #fff0dc;
+        border-color: #f1dfc8;
+      }
+      footer {
+        border-top: 1px solid #ebeae0;
+        padding-top: 20px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 14px;
+        border: 1px solid #cad7cf;
+        border-radius: 10px;
+        resize: vertical;
+        line-height: 1.8;
+        font-size: 17px;
+      }
+      #draft {
+        height: 38vh;
+      }
+      h2 {
+        margin: 0 0 12px;
+      }
+      del {
+        background: #ffdcd6;
+        color: #ac3929;
+      }
+      ins {
+        background: #d7f3de;
+        color: #186643;
+      }
+      #pages {
+        display: flex;
+        gap: 7px;
+        overflow: auto;
+        padding: 12px 0;
+      }
+      #pages button {
+        white-space: nowrap;
+      }
+      #result {
+        font: 18px/2 system-ui;
+        white-space: pre-wrap;
+      }
+      #tips {
+        color: #ae602b;
+      }
+      #clock {
+        margin-left: auto;
+      }
+      #note {
+        display: block;
+        margin-top: 14px;
+      }
+      label {
+        cursor: pointer;
+      }
+      @media (max-width: 620px) {
+        body {
+          font-size: 14px;
+        }
+        button,
+        select {
+          padding: 7px 10px;
+        }
+        article {
+          font-size: 19px;
+        }
+        header {
+          gap: 6px;
+        }
+        strong {
+          font-size: 20px;
+        }
+        #clock {
+          font-size: 18px;
+        }
+        nav {
+          gap: 4px;
+        }
+        nav .push {
+          margin-left: 0;
+        }
+      }
+
+      body {
+        background: #f5f9f7;
+        color: #233e42;
+      }
+      main {
+        background: white;
+        border: 2px solid #dce7e2;
+        box-shadow: 0 5px #dce7e2;
+      }
+      button {
+        border: 2px solid #dee7e4;
+        border-radius: 14px;
+        box-shadow: 0 3px #dee7e4;
+        font-weight: 600;
+        transition: transform 0.12s;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: none;
+      }
+      .go,
+      .on {
+        background: #147c64;
+        box-shadow: 0 3px #095642;
+        color: white;
+      }
+      nav button {
+        box-shadow: none;
+      }
+      nav .on {
+        background: #dcf6ed;
+        color: #09664f;
+        box-shadow: none;
+      }
+      nav {
+        margin-top: 18px;
+      }
+      .track {
+        height: 15px;
+        background: #edf1ef;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .track div {
+        height: 100%;
+        background: #55c885;
+        border-radius: 20px;
+        animation: pop 0.28s;
+      }
+      .line {
+        margin: 20px 0;
+        font-size: 23px;
+        line-height: 2.5;
+      }
+      .line input {
+        max-width: 160px;
+        padding: 0 8px;
+      }
+      .pool {
+        justify-content: center;
+        gap: 13px;
+      }
+      .pool button,
+      .slot {
+        font: 600 18px/1.5 system-ui;
+      }
+      .slot {
+        margin: 0 4px;
+        padding: 4px 10px;
+        background: #ebf7ff;
+        border-color: #b6dbef;
+        color: #17618d;
+        animation: none;
+      }
+      .slot:disabled {
+        opacity: 1;
+      }
+      .ok {
+        background: #def8e9;
+        color: #146849;
+      }
+      .bad {
+        background: #ffebe6;
+        color: #aa412a;
+      }
+      #result:not(:empty) {
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 16px;
+        animation: pop 0.24s;
+      }
+      footer button {
+        padding: 10px 20px;
+      }
+      #pages {
+        padding-bottom: 17px;
+      }
+      @keyframes pop {
+        from {
+          transform: translateY(5px);
+          opacity: 0.5;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .speech header > *:nth-child(n + 3) {
+        display: none;
+      }
+      .speech header button {
+        margin-left: auto;
+      }
+      #face,
+      #records {
+        border: 1px solid #dae4df;
+        background: white;
+        border-radius: 22px;
+        padding: clamp(14px, 3vw, 30px);
+        margin-bottom: 16px;
+      }
+      #face input {
+        width: 4.6em;
+        padding: 7px;
+      }
+      #digits {
+        text-align: center;
+        color: #11745d;
+        margin: 3vh auto;
+        font-variant-numeric: tabular-nums;
+      }
+      #digits[data-tone="orange"] {
+        color: #bd5606;
+      }
+      #digits[data-tone="red"] {
+        color: #c32639;
+      }
+      #big {
+        font:
+          700 min(18vw, 140px)/1.2 ui-monospace,
+          monospace;
+        letter-spacing: -0.06em;
+      }
+      #left {
+        font-size: clamp(17px, 2.5vw, 25px);
+        font-weight: 600;
+      }
+      #rail {
+        height: 9px;
+        border-radius: 10px;
+        background: #edf2ef;
+        overflow: hidden;
+        margin: 24px auto;
+        width: 90%;
+      }
+      #fill {
+        background: currentColor;
+        height: 100%;
+        transition: width 0.25s;
+      }
+      .center {
+        justify-content: center;
+      }
+      #receipt {
+        text-align: center;
+        margin-top: 10px;
+      }
+      #face.wide {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        margin: 0;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        justify-content: safe center;
+      }
+      .wide #digits {
+        width: 100%;
+      }
+      .wide #big {
+        font-size: min(29vw, 40vh);
+      }
+      .wide #left {
+        font-size: min(5vw, 6vh);
+      }
+      #records summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      #logTalk .row {
+        border-bottom: 1px solid #eee;
+        padding: 12px 0;
+      }
+      #logTalk span {
+        margin-left: auto;
+      }
+      #logTalk strong {
+        font: 600 18px monospace;
+        letter-spacing: 0;
+      }
+      .speech article:empty {
+        display: none;
+      }
+      .speech article {
+        min-height: 0;
+      }
+      .semantic-options select {
+        font: 14px/1.4 system-ui;
+        padding: 5px 8px;
+        height: 34px;
+        border-radius: 8px;
+      }
+      .semantic-options {
+        gap: 6px;
+        white-space: normal;
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+      :root {
+        --ink: #263748;
+        --accent: #486895;
+        --rule: #dfe6ee;
+        --paper: white;
+        --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+        accent-color: var(--accent);
+      }
+      body {
+        background: #f3f6fa;
+        color: var(--ink);
+        max-width: 1280px;
+        padding: 0 clamp(16px, 4vw, 58px) 48px;
+        font:
+          15px/1.6 "PingFang SC",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid var(--rule);
+        gap: 12px;
+      }
+      header strong {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 650 22px system-ui;
+        letter-spacing: 0.06em;
+        margin-right: 16px;
+      }
+      strong:before {
+        content: none;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        vertical-align: -3px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      strong svg {
+        width: 32px;
+        height: 32px;
+        color: var(--accent);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        background: white;
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        box-shadow: none;
+      }
+      button,
+      select {
+        font-size: 14px;
+        font-weight: 500;
+        padding: 8px 14px;
+      }
+      button {
+        transition:
+          background-color 0.16s,
+          color 0.16s,
+          transform 0.14s var(--ease);
+      }
+      button:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+      button:disabled {
+        opacity: 0.38;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .go,
+      .on {
+        background: var(--accent);
+        color: white;
+        border-color: transparent;
+        box-shadow: none;
+      }
+      .hot,
+      .blank,
+      .slot,
+      header .go {
+        background: #e4ecf8;
+        color: #395d8a;
+        border-color: transparent;
+      }
+      header button,
+      aside button,
+      nav button {
+        background: transparent;
+        border: 0;
+        color: #52667c;
+      }
+      #clock {
+        font:
+          500 18px ui-monospace,
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 218px minmax(0, 1fr);
+        gap: 36px;
+        margin-top: 30px;
+      }
+      aside {
+        min-width: 0;
+        padding-top: 9px;
+      }
+      aside .row {
+        justify-content: space-between;
+        color: #61758b;
+        font-size: 13px;
+        padding-left: 10px;
+        gap: 0;
+      }
+      aside .row button {
+        padding: 5px 8px;
+      }
+      #pages {
+        position: relative;
+        display: grid;
+        gap: 5px;
+        padding: 0;
+        margin: 16px 0;
+        max-height: 58vh;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      #pages button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        text-align: left;
+        padding: 13px 10px;
+      }
+      #pages span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #pages em {
+        font:
+          500 12px ui-monospace,
+          monospace;
+        opacity: 0.8;
+      }
+      #pages .on {
+        background: #dfe9f7;
+        color: #345781;
+        font-weight: 600;
+      }
+      aside .hot {
+        width: 100%;
+        background: transparent;
+        color: #52667c;
+        border-top: 1px solid var(--rule);
+        border-radius: 0;
+        text-align: left;
+        padding: 17px 10px;
+      }
+      nav {
+        margin: 0 0 18px;
+        gap: clamp(12px, 2vw, 30px);
+      }
+      nav button,
+      nav .on,
+      nav .hot {
+        position: relative;
+        padding: 10px 0;
+        background: none;
+        box-shadow: none;
+        color: #617289;
+      }
+      nav .on {
+        color: #355984;
+        font-weight: 650;
+      }
+      nav .on:after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        border-radius: 4px;
+        background: #7798c3;
+        animation: tab 0.2s var(--ease);
+      }
+      @keyframes tab {
+        from {
+          transform: scaleX(0.4);
+        }
+      }
+      main,
+      dialog,
+      #face,
+      #records {
+        background: white;
+        border: 1px solid #e6ebf2;
+        border-radius: 20px;
+        box-shadow: 0 10px 35px -16px #36588222;
+        padding: clamp(20px, 4vw, 52px);
+      }
+      main {
+        padding-block: 28px;
+      }
+      small,
+      #info,
+      #note {
+        color: #64768b;
+        font-size: 13px;
+      }
+      #hint {
+        padding: 5px 8px;
+        color: #536880;
+        background: #f4f7fb;
+        border: 0;
+        font-size: 13px;
+      }
+      #controls:empty {
+        display: none;
+      }
+      article {
+        font:
+          400 clamp(19px, 1.8vw, 23px)/2 "PingFang SC",
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.02em;
+        margin: 36px 0;
+        min-height: clamp(210px, 32vh, 420px);
+      }
+      footer {
+        border-color: #edf0f5;
+        padding-top: 22px;
+      }
+      footer .go:only-child {
+        margin-left: auto;
+      }
+      #note {
+        padding: 2px 8px;
+      }
+      #digits,
+      #tips {
+        color: var(--accent);
+      }
+      .track,
+      #rail {
+        height: 6px;
+        background: #ebf0f7;
+      }
+      .track div {
+        background: #8daace;
+        animation: none;
+        transform-origin: left;
+      }
+      .ok,
+      ins {
+        background: #e2f2ef;
+        color: #31695e;
+      }
+      .bad,
+      del {
+        background: #fcf0dc;
+        color: #875827;
+      }
+      dialog::backdrop {
+        background: #253d5855;
+        backdrop-filter: blur(5px);
+      }
+      dialog[open],
+      #stage:not([hidden]) {
+        animation: pop 0.2s var(--ease);
+      }
+      @media (hover: hover) {
+        button:enabled:hover {
+          background: #e9eff8;
+          border-color: #cad8ea;
+          color: #345781;
+        }
+        button.go:enabled:hover {
+          background: #3c5c85;
+          color: white;
+        }
+        nav button:enabled:hover {
+          background: none;
+          color: #263748;
+        }
+      }
+      @media (max-width: 900px) {
+        .workspace {
+          display: block;
+          margin-top: 12px;
+        }
+        aside {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 0;
+        }
+        aside .row span {
+          display: none;
+        }
+        #pages {
+          display: flex;
+          flex: 1;
+          margin: 0;
+          padding: 6px 0;
+        }
+        #pages button {
+          flex: none;
+          padding: 8px 12px;
+        }
+        #pages span {
+          display: none;
+        }
+        aside .hot {
+          width: auto;
+          border: 0;
+          white-space: nowrap;
+        }
+        nav {
+          margin: 6px 0 14px;
+          gap: 16px;
+          flex-wrap: nowrap;
+          overflow: auto;
+          scrollbar-width: none;
+        }
+        nav button {
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 580px) {
+        header {
+          gap: 4px;
+          padding: 12px 0;
+        }
+        header strong {
+          font-size: 18px;
+          margin-right: 0;
+          gap: 5px;
+        }
+        strong svg {
+          width: 24px;
+        }
+        header button {
+          padding: 7px;
+          font-size: 13px;
+        }
+        #clock {
+          font-size: 15px;
+        }
+        header button svg {
+          display: none;
+        }
+        main {
+          padding: 18px;
+        }
+        .line {
+          font-size: 19px;
+        }
+        footer button {
+          padding: 9px 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 32 32"
+          stroke="none"
+        >
+          <rect width="32" height="32" rx="9" fill="#486895" />
+          <path fill="white" d="M7 6h13v12l-7 8H7z" />
+          <path stroke="#486895" stroke-width="2" d="M10 11h7m-7 4h5m-5 4h3" />
+          <path fill="#bddfff" d="M14 26L27 9l-2 12-5-1z" /></svg
+        >脱稿</strong
+      ><button onclick="edit()">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M14 5L19 10M4 20L9 19L21 7L17 3L5 15Z" />
+        </svg>
+        编辑 / 导入</button
+      ><b id="clock">00:00</b><button class="go" id="run" onclick="toggle()">开始计时</button
+      ><button onclick="reset()">归零</button>
+    </header>
+    <div class="workspace">
+      <aside>
+        <div class="row">
+          <span>稿件目录</span>
+          <div>
+            <button id="prev" aria-label="上一页" onclick="page(p - 1)">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M15 6L9 12L15 18" />
+              </svg></button
+            ><button id="next" aria-label="下一页" onclick="page(p + 1)">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6L15 12L9 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="pages"></div>
+        <button class="hot" onclick="draw()">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M3 6H6Q9 6 12 12T18 18H21M18 15L21 18L18 21M3 18H6L9 15M15 8L17 6H21L18 3M21 6L18 9"
+            />
+          </svg>
+          随机抽页
+        </button>
+      </aside>
+      <div style="min-width: 0">
+        <nav id="modes"></nav>
+        <section id="stage" hidden>
+          <div id="face">
+            <div class="row">
+              <label>目标 <input id="mins" type="number" min="0" max="999" value="5" /> 分</label
+              ><label><input id="secs" type="number" min="0" max="59" value="0" /> 秒</label
+              ><button class="push" id="expand" onclick="zoomClock()">全屏计时</button>
+            </div>
+            <div id="digits">
+              <div id="phase"></div>
+              <div id="big">00:00</div>
+              <div id="left"></div>
+              <div id="rail"><div id="fill"></div></div>
+            </div>
+            <div class="row center">
+              <button class="go" id="begin" onclick="playTalk()">开始演讲</button
+              ><button id="finish" onclick="finishTalk()">结束并保存</button
+              ><button id="discard" onclick="clearTalk()">重置</button>
+            </div>
+            <div id="receipt" role="status"></div>
+          </div>
+          <details id="records">
+            <summary id="countTalk">演讲记录</summary>
+            <div id="logTalk"></div>
+            <button onclick="wipeTalk()">清空记录</button>
+          </details>
+        </section>
+        <main>
+          <div class="row">
+            <span id="info"></span
+            ><select class="push" id="hint" onchange="render()" aria-label="提示">
+              <option value="0">无提示</option>
+              <option value="1">首字提示</option>
+              <option value="3">前三字提示</option>
+            </select>
+            <div id="controls"></div>
+          </div>
+          <article id="paper"></article>
+          <div id="result"></div>
+          <footer id="actions"></footer>
+        </main>
+        <small id="note"></small>
+      </div>
+    </div>
+    <dialog id="editor">
+      <h2>整理稿件</h2>
+      <div class="row">
+        <button onclick="file.click()">导入 DOCX / TXT / MD</button
+        ><input hidden type="file" id="file" accept=".txt,.md,.docx" /><button
+          onclick="
+            draft.value = '';
+            draft.focus();
+          "
+        >
+          清空草稿</button
+        ><button onclick="divide()">在光标处分页</button>
+      </div>
+      <p>每页之间用单独一行 <code>---</code> 分隔。空行分段，普通换行视为排版换行。</p>
+      <textarea id="draft" placeholder="在这里粘贴稿件…"></textarea>
+      <label><input type="checkbox" id="manual" /> 每行一句，完全按我的换行切分</label>
+      <p class="row">
+        <button onclick="preview()">检查并调整分句</button
+        ><button class="push" onclick="editor.close()">取消</button
+        ><button class="go" onclick="applyDraft()">保存并练习</button>
+      </p>
+      <small>保存会替换当前稿件。稿件及进度仅保存在本浏览器，可清空草稿后保存以删除。</small>
+      <p class="row">
+        <button onclick="exportBackup()">导出备份</button
+        ><button onclick="backupFile.click()">恢复备份</button
+        ><input
+          hidden
+          type="file"
+          id="backupFile"
+          accept=".json"
+          onchange="restoreBackup(this)"
+        /><small>备份含明文稿件，不含未保存的草稿。</small>
+      </p>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        el = (tag, t) => {
+          let a = document.createElement(tag);
+          a.textContent = t;
+          return a;
+        },
+        btn = (box, t, f, c = "") => {
+          let a = el("button", t);
+          a.onclick = f;
+          a.className = c;
+          box.append(a);
+          return a;
+        };
+      // README introduction, embedded for offline practice.
+      const sample = `一个用来背稿子的网页小工具。
+
+从头读了好几遍，合上稿子，还是想不起下一句。再打开一看，偏偏每个字都认识。
+
+这时候可以试试记忆卡。先遮住一句，自己说一遍，再翻开看看。总是卡住的那几句，点一下收藏，留到最后一起练。
+
+---
+
+如果每次都从头开始，练得最熟的往往只有开场白。
+
+把稿子分成几页，随机抽一页，从中间开始讲。哪怕上台时忘了一句，也知道从哪里接下去。
+
+---
+
+最后，给自己定个时间，打开模拟演讲，一口气讲完。
+
+中间说错了也别停。等讲完再看用了多久，想想哪一段可以说得更短一点。`;
+      function split(s) {
+        let out = [],
+          buf = "",
+          stack = [],
+          pairs = {
+            "“": "”",
+            "‘": "’",
+            "（": "）",
+            "(": ")",
+            "「": "」",
+            "《": "》",
+            "【": "】",
+            "『": "』",
+          };
+        function flush() {
+          if (buf.trim()) out.push(buf.trim());
+          buf = "";
+        }
+        for (let i = 0; i < s.length; i++) {
+          let c = s[i],
+            n = s[i + 1] || "";
+          buf += c;
+          if (pairs[c]) stack.push(pairs[c]);
+          else if (c === stack.at(-1)) stack.pop();
+          if (stack.length) continue;
+          if (/[。！？!?]/.test(n) || n === "…") continue;
+          if (
+            (/[。！？!?][”’」』）】》]*$/.test(buf) && !/[，、；：]/.test(n)) ||
+            (c === "." &&
+              (!n || /\s/.test(n)) &&
+              !/(?:Mr|Mrs|Dr|Ms|e\.g|i\.e|[A-Z]|^\d+)\.$/i.test(buf.trim().split(/\s+/).at(-1))) ||
+            (buf.endsWith("……") && (!n || /\s/.test(n)))
+          )
+            flush();
+        }
+        flush();
+        return out;
+      }
+      function parse(t, m) {
+        return t
+          .replace(/\r/g, "")
+          .split(/^[ \t]*---[ \t]*$/m)
+          .map((x) =>
+            m
+              ? x
+                  .split("\n")
+                  .map((y) => y.trim())
+                  .filter(Boolean)
+              : x
+                  .trim()
+                  .split(/\n\s*\n/)
+                  .flatMap((y) => split(y.replace(/\n/g, ""))),
+          )
+          .filter((x) => x.length);
+      }
+      let data = { list: parse(sample, false), p: 0, stars: [], done: [], answers: {}, demo: true };
+      try {
+        data = JSON.parse(localStorage.getItem("zj2")) || data;
+      } catch {}
+      let { list, p, stars, done, answers } = data,
+        i = 0,
+        mode = 0,
+        reveal = false,
+        ratio = 50,
+        whole = true,
+        marks = [],
+        review = false,
+        elapsed = 0,
+        start = 0;
+      function save() {
+        try {
+          localStorage.setItem("zj2", JSON.stringify({ ...data, p, mode, i, h: hint.value }));
+        } catch {
+          note.textContent = "无法本地保存，请保留原稿。";
+        }
+      }
+      mode = data.mode || 0;
+      i = data.i || 0;
+      hint.value = data.h || 0;
+      function tick() {
+        let s = Math.floor((elapsed + (start ? Date.now() - start : 0)) / 1000);
+        clock.textContent = [Math.floor(s / 60), s % 60]
+          .map((x) => String(x).padStart(2, "0"))
+          .join(":");
+      }
+      function toggle() {
+        if (start) {
+          elapsed += Date.now() - start;
+          start = 0;
+        } else start = Date.now();
+        run.textContent = start ? "暂停" : elapsed ? "继续" : "开始计时";
+        tick();
+      }
+      function reset() {
+        elapsed = start = 0;
+        run.textContent = "开始计时";
+        tick();
+      }
+      setInterval(tick, 250);
+      // Export the saved practice session, excluding uncommitted editor changes.
+      function exportBackup() {
+        const snapshot = {
+          version: 1,
+          session: { ...data, p, i, mode, h: hint.value },
+          history: historyTalk,
+        };
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(snapshot)], { type: "application/json" }),
+        );
+        link.download = "tuogao-" + Date.now() + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }
+
+      function validateBackup({ version, session, history }) {
+        const { list, p, i, mode, h, stars, done, answers, demo } = session;
+        const index = (n, a) => Number.isInteger(n) && n >= 0 && n < a.length;
+        const natural = (n) => Number.isSafeInteger(n) && n >= 0;
+        if (
+          version !== 1 ||
+          !Array.isArray(list) ||
+          !list.length ||
+          !list.every(
+            (a) =>
+              Array.isArray(a) && a.length && a.every((s) => typeof s === "string" && s.trim()),
+          ) ||
+          !index(p, list) ||
+          !index(i, list[p]) ||
+          !natural(mode) ||
+          mode > 5 ||
+          !["0", "1", "3"].includes(h)
+        )
+          throw Error();
+        function validKey(key) {
+          if (typeof key !== "string" || !/^(0|[1-9]\d*)-(0|[1-9]\d*)$/.test(key)) return false;
+          const [page, line] = key.split("-").map(Number);
+          return index(page, list) && index(line, list[page]);
+        }
+        if (
+          ![stars, done].every((a) => Array.isArray(a) && a.every(validKey)) ||
+          typeof answers !== "object" ||
+          Array.isArray(answers) ||
+          !Object.entries(answers).every(
+            ([k, v]) => String(+k) === k && index(+k, list) && typeof v === "string",
+          )
+        )
+          throw Error();
+        if (
+          !Array.isArray(history) ||
+          !history.every((x) => natural(x.at) && natural(x.n) && natural(x.goal))
+        )
+          throw Error();
+        return {
+          session: { list, p, i, mode, h, stars, done, answers, demo: demo === true },
+          history: history.map(({ at, n, goal }) => ({ at, n, goal })),
+        };
+      }
+      async function restoreBackup(input) {
+        const f = input.files[0];
+        if (!f) return;
+        input.value = "";
+        let backup;
+        try {
+          backup = validateBackup(JSON.parse(await f.text()));
+        } catch {
+          return alert("备份格式不正确，请选择脱稿导出的 JSON 文件。");
+        }
+        if (!confirm("恢复将覆盖当前稿件、练习进度和演讲记录，并丢弃未保存的草稿。继续吗？"))
+          return;
+        try {
+          const previous = localStorage.getItem("talkHistory");
+          localStorage.setItem("talkHistory", JSON.stringify(backup.history));
+          try {
+            localStorage.setItem("zj2", JSON.stringify(backup.session));
+          } catch (error) {
+            // Restore the old history if the manuscript exceeds the storage quota.
+            if (previous === null) localStorage.removeItem("talkHistory");
+            else localStorage.setItem("talkHistory", previous);
+            throw error;
+          }
+          location.reload();
+        } catch {
+          alert("恢复失败，请检查浏览器存储权限和剩余空间。");
+        }
+      }
+
+      function edit() {
+        draft.value = data.demo ? "" : list.map((a) => a.join("\n")).join("\n---\n");
+        manual.checked = !data.demo;
+        editor.showModal();
+      }
+      function divide() {
+        let a = draft.selectionStart;
+        draft.setRangeText("\n---\n", a, a, "end");
+        draft.focus();
+      }
+      function preview() {
+        draft.value = parse(draft.value, manual.checked)
+          .map((a) => a.join("\n"))
+          .join("\n---\n");
+        manual.checked = true;
+      }
+      function applyDraft() {
+        let a = parse(draft.value, manual.checked);
+        if (!a.length) {
+          if (confirm("删除当前稿件和练习记录？")) {
+            localStorage.removeItem("zj2");
+            location.reload();
+          }
+          return;
+        }
+        let same = JSON.stringify(a) === JSON.stringify(list);
+        if (!same && !data.demo && !confirm("替换稿件并重置练习记录？")) return;
+        if (!same) {
+          list = a;
+          data = { list, stars: (stars = []), done: (done = []), answers: (answers = {}) };
+          mode = 0;
+          reset();
+          page(0);
+        }
+        editor.close();
+      }
+      function page(k) {
+        q = null;
+        if (!list[k]) return;
+        p = k;
+        i = 0;
+        review = false;
+        refresh();
+      }
+      function draw() {
+        if (list.length < 2) return alert("请先在编辑器里分成至少两页。");
+        page((p + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length);
+      }
+      function refresh() {
+        marks = [];
+        reveal = false;
+        render();
+      }
+      function pick(a) {
+        return a
+          .map((x) => [Math.random(), x])
+          .sort((a, b) => a[0] - b[0])
+          .slice(0, Math.ceil((a.length * ratio) / 100))
+          .map((x) => x[1]);
+      }
+      function tokens(s) {
+        let a = [];
+        for (let m of s.matchAll(/\d+(?:[.,]\d+)*%?|[A-Za-z]+|[\p{Script=Han}]+|./gu)) {
+          let v = m[0];
+          if (seg && /\p{Script=Han}/u.test(v))
+            a.push(...Array.from(seg.segment(v), (x) => x.segment));
+          else a.push(v);
+        }
+        return a;
+      }
+      let seg = Intl.Segmenter ? new Intl.Segmenter("zh", { granularity: "word" }) : null;
+      function promptOf(s) {
+        return hint.value === "0"
+          ? ""
+          : Array.from(s)
+              .slice(0, Math.min(+hint.value, Array.from(s).length - 1))
+              .join("") + "…";
+      }
+      const mins = $("mins"),
+        secs = $("secs"),
+        big = $("big"),
+        phase = $("phase"),
+        left = $("left"),
+        digits = $("digits"),
+        fill = $("fill"),
+        begin = $("begin"),
+        finish = $("finish"),
+        discard = $("discard"),
+        receipt = $("receipt"),
+        countTalk = $("countTalk"),
+        logTalk = $("logTalk"),
+        face = $("face"),
+        expand = $("expand"),
+        stage = $("stage"),
+        records = $("records");
+      const timeText = (n) =>
+        [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, "0")).join(":");
+      let goal = 300,
+        historyTalk = [],
+        base = 0,
+        started = null,
+        active = false,
+        finished = false;
+      try {
+        goal = Number(localStorage.getItem("talkGoal")) || 300;
+        historyTalk = JSON.parse(localStorage.getItem("talkHistory") || "[]");
+      } catch {}
+      mins.value = Math.floor(goal / 60);
+      secs.value = goal % 60;
+      function setGoal() {
+        let m = Number(mins.value),
+          s = Number(secs.value);
+        if (
+          !Number.isInteger(m) ||
+          !Number.isInteger(s) ||
+          m < 0 ||
+          m > 999 ||
+          s < 0 ||
+          s > 59 ||
+          m + s === 0
+        )
+          return false;
+        goal = m * 60 + s;
+        try {
+          localStorage.setItem("talkGoal", goal);
+        } catch {}
+        return true;
+      }
+      for (let input of [mins, secs])
+        input.oninput = () => {
+          if (!active) {
+            finished = false;
+            base = 0;
+            receipt.textContent = setGoal() ? "" : "请输入有效时长，秒数为 0 至 59。";
+            paintTalk();
+          }
+        };
+      function talkSeconds() {
+        return Math.floor(
+          (base + (started === null ? 0 : Math.max(0, Date.now() - started))) / 1000,
+        );
+      }
+      function paintTalk() {
+        let n = talkSeconds(),
+          d = goal - n;
+        big.textContent = timeText(n);
+        phase.textContent = finished
+          ? "已结束"
+          : !active
+            ? "全文演讲 · 已用时间"
+            : started === null
+              ? "已暂停"
+              : "演讲中 · 已用时间";
+        left.textContent =
+          (d < 0 ? "超时 " + timeText(-d) : d === 0 ? "已到目标时间" : "剩余 " + timeText(d)) +
+          "  /  目标 " +
+          timeText(goal);
+        digits.dataset.tone = d < 0 ? "red" : d <= 30 ? "orange" : "green";
+        fill.style.width = Math.min(100, (n / goal) * 100) + "%";
+        begin.textContent = finished
+          ? "再练一次"
+          : !active
+            ? "开始演讲"
+            : started === null
+              ? "继续"
+              : "暂停";
+        finish.disabled = !active;
+        discard.disabled = !active && !finished;
+        mins.disabled = secs.disabled = active;
+      }
+      function playTalk() {
+        if (!active) {
+          if (!setGoal()) {
+            receipt.textContent = "请输入有效时长，秒数为 0 至 59。";
+            return;
+          }
+          base = 0;
+          active = true;
+          finished = false;
+          receipt.textContent = "";
+        }
+        if (started === null) started = Date.now();
+        else {
+          base += Date.now() - started;
+          started = null;
+        }
+        paintTalk();
+      }
+      function storeTalk() {
+        try {
+          localStorage.setItem("talkHistory", JSON.stringify(historyTalk));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      function showLog() {
+        countTalk.textContent = "演讲记录 · " + historyTalk.length + " 次";
+        logTalk.replaceChildren();
+        for (let x of historyTalk) {
+          let row = el("div", "");
+          row.className = "row";
+          row.append(
+            el("small", new Date(x.at).toLocaleString("zh-CN")),
+            el("strong", timeText(x.n)),
+            el("small", "目标 " + timeText(x.goal)),
+            el(
+              "span",
+              x.n === x.goal
+                ? "准时"
+                : (x.n > x.goal ? "超时 " : "提前 ") + timeText(Math.abs(x.n - x.goal)),
+            ),
+          );
+          logTalk.append(row);
+        }
+      }
+      function finishTalk() {
+        if (!active) return;
+        let n = talkSeconds();
+        base = n * 1000;
+        started = null;
+        finished = true;
+        active = false;
+        historyTalk.unshift({ at: Date.now(), n, goal });
+        receipt.textContent = storeTalk()
+          ? "本次已保存 · " + timeText(n)
+          : "浏览器无法保存，记录仅本次打开有效。";
+        showLog();
+        paintTalk();
+      }
+      function clearTalk() {
+        if (active && !confirm("放弃本次计时？已保存的记录不会删除。")) return;
+        started = null;
+        base = 0;
+        active = finished = false;
+        receipt.textContent = "";
+        paintTalk();
+      }
+      function wipeTalk() {
+        if (confirm("清空全部演讲记录？")) {
+          historyTalk = [];
+          receipt.textContent = storeTalk() ? "" : "无法清除浏览器存储";
+          showLog();
+        }
+      }
+      function zoomState(v) {
+        face.classList.toggle("wide", v);
+        expand.textContent = v ? "退出全屏" : "全屏计时";
+        document.body.style.overflow = v ? "hidden" : "";
+      }
+      async function zoomClock() {
+        if (document.fullscreenElement === face) {
+          await document.exitFullscreen();
+          return;
+        }
+        if (face.classList.contains("wide")) return zoomState(false);
+        zoomState(true);
+        try {
+          await face.requestFullscreen();
+        } catch {}
+      }
+      document.addEventListener("fullscreenchange", () =>
+        zoomState(document.fullscreenElement === face),
+      );
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.fullscreenElement) zoomState(false);
+      });
+      function stageView() {
+        let v = mode === 4;
+        stage.hidden = !v;
+        document.body.classList.toggle("speech", v);
+        if (v) {
+          if (start) toggle();
+          paintTalk();
+          showLog();
+        } else if (started !== null) playTalk();
+      }
+      setInterval(() => {
+        if (started !== null) paintTalk();
+      }, 200);
+      let lastView,
+        pageMotion,
+        lastProgress = 0;
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      function render() {
+        const view = [mode, p, i, review].join("/");
+        if (view !== lastView) {
+          pageMotion?.cancel();
+          if (!reduceMotion.matches)
+            pageMotion = paper.animate(
+              [
+                { opacity: 0.25, transform: "translateY(6px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: 190, easing: "cubic-bezier(.2,.75,.25,1)" },
+            );
+          lastView = view;
+          lastProgress = 0;
+        }
+        stageView();
+        job++;
+        result.className = "";
+        controls.textContent = "";
+        let a = list[p],
+          s = a[i],
+          key = p + "-" + i;
+        for (let x of [pages, modes, paper, actions, result, controls]) x.replaceChildren();
+        list.forEach((x, k) => {
+          const b = btn(pages, "", () => page(k), p === k ? "on" : "");
+          b.append(el("em", String(k + 1).padStart(2, "0")), el("span", x[0] || ""));
+          b.title = "第 " + (k + 1) + " 页 · " + x[0];
+          b.setAttribute("aria-label", b.title);
+        });
+        const activePage = pages.children[p];
+        for (const [axis, size] of [
+          ["Left", "Width"],
+          ["Top", "Height"],
+        ]) {
+          const pos = activePage["offset" + axis],
+            end = pos + activePage["offset" + size],
+            limit = pages["client" + size];
+          if (pos < pages["scroll" + axis]) pages["scroll" + axis] = pos;
+          else if (end > pages["scroll" + axis] + limit) pages["scroll" + axis] = end - limit;
+        }
+        prev.disabled = !p;
+        next.disabled = p === list.length - 1;
+        [0, 5, 1, 2, 3, 4].forEach((k) =>
+          btn(
+            modes,
+            ["原稿", "记忆卡", "挖空", "默写", "模拟演讲", "闯关"][k],
+            () => {
+              mode = k;
+              review = false;
+              refresh();
+            },
+            mode === k ? "on" : "",
+          ),
+        );
+        btn(
+          modes,
+          "★ 难句 " + stars.length,
+          () => {
+            if (!stars.length) return alert("在记忆卡中点击「收藏」即可加入难句。");
+            review = true;
+            mode = 1;
+            jump(stars[0]);
+          },
+          "push hot",
+        );
+        info.textContent =
+          "第 " +
+          (p + 1) +
+          " 页  ·  " +
+          (mode === 1
+            ? "第 " + (i + 1) + " / " + a.length + " 句"
+            : a.length + " 句  ·  " + a.join("").length + " 字");
+        note.textContent =
+          (data.demo ? "示例稿 · 点击「编辑 / 导入」开始使用。 " : "") +
+          "计时需手动开始，换页和切换模式时连续计时。";
+        if (!mode) {
+          paper.textContent = a.join("\n");
+          btn(
+            actions,
+            "开始闯关 →",
+            () => {
+              mode = 5;
+              refresh();
+            },
+            "go",
+          );
+        }
+        if (mode === 1) {
+          btn(controls, stars.includes(key) ? "★ 已收藏" : "☆ 收藏", () => {
+            if (stars.includes(key)) {
+              stars.splice(stars.indexOf(key), 1);
+              review = false;
+            } else stars.push(key);
+            render();
+          });
+          paper.textContent = reveal ? s : promptOf(s) || "回忆这一句，想好后再翻卡。";
+          let j = stars.indexOf(key);
+          btn(actions, "上一句", () => {
+            if (review) jump(stars[j - 1]);
+            else {
+              i--;
+              refresh();
+            }
+          }).disabled = review ? j <= 0 : i === 0;
+          btn(
+            actions,
+            reveal ? "隐藏原句" : "翻看原句",
+            () => {
+              reveal = !reveal;
+              render();
+            },
+            "go",
+          );
+          btn(actions, done.includes(key) ? "✓ 已掌握" : "标为掌握", () => {
+            if (!done.includes(key)) done.push(key);
+            else done.splice(done.indexOf(key), 1);
+            render();
+          });
+          btn(
+            actions,
+            review ? "下一条难句" : i === a.length - 1 ? "回到首句" : "下一句 →",
+            () => {
+              if (review) jump(stars[(j + 1) % stars.length]);
+              else {
+                i = (i + 1) % a.length;
+                refresh();
+              }
+            },
+            "push",
+          );
+          info.textContent += review
+            ? " · 难句复习"
+            : " · 本页掌握 " + a.filter((_, k) => done.includes(p + "-" + k)).length + " 句";
+        }
+        if (mode === 2) {
+          controls.innerHTML =
+            "<select id=unit aria-label=挖空单位><option>整句</option><option>词组</option></select> <select id=rate aria-label=挖空比例>" +
+            [20, 35, 50, 75, 100]
+              .map((x) => "<option value=" + x + ">" + x + "%</option>")
+              .join("") +
+            "</select>";
+          unit.selectedIndex = whole ? 0 : 1;
+          rate.value = ratio;
+          unit.onchange = () => {
+            whole = !unit.selectedIndex;
+            refresh();
+          };
+          rate.onchange = () => {
+            ratio = +rate.value;
+            refresh();
+          };
+          let bits = a.map((t) => (whole ? [t] : tokens(t))),
+            ids = [];
+          bits.forEach((row, k) =>
+            row.forEach((t, l) => {
+              if (whole || /[\p{L}\p{N}]/u.test(t)) ids.push(k + "-" + l);
+            }),
+          );
+          if (!marks.length) marks = pick(ids);
+          bits.forEach((row, k) => {
+            row.forEach((t, l) => {
+              if (!marks.includes(k + "-" + l) || reveal) paper.append(t);
+              else {
+                let label = promptOf(t) || (whole ? "第 " + (k + 1) + " 句 ···" : "···");
+                let b = btn(
+                  paper,
+                  label,
+                  () => (b.textContent = b.textContent === label ? t : label),
+                  "blank",
+                );
+              }
+            });
+            paper.append("\n");
+          });
+          btn(actions, "重新挖空", refresh);
+          btn(
+            actions,
+            reveal ? "重新隐藏" : "显示全部",
+            () => {
+              reveal = !reveal;
+              render();
+            },
+            "go",
+          );
+        }
+        if (mode === 5) lesson(a);
+        if (mode === 3 || mode === 4) {
+          let tips = a.map(promptOf).join("  ");
+          if (reveal) paper.textContent = a.join("\n");
+          else if (+hint.value) paper.append(el("small", tips));
+          if (mode === 3) {
+            let box = el("textarea", "");
+            box.placeholder = "凭记忆写下这一页，换行和标点不计入错误。";
+            box.value = answers[p] || "";
+            box.oninput = () => {
+              job++;
+              answers[p] = box.value;
+              result.replaceChildren();
+              save();
+            };
+            paper.append(box);
+            ["精确背诵", "模糊背诵"].forEach((t, n) =>
+              btn(
+                controls,
+                t,
+                () => {
+                  loose = !!n;
+                  try {
+                    localStorage.setItem("zjLoose", +loose);
+                  } catch {}
+                  render();
+                },
+                +loose === n ? "on" : "",
+              ),
+            );
+            if (loose) {
+              semanticSettings();
+              box.placeholder = flexible
+                ? "用自己的话复述，逗号和句号都可以，系统会按原稿尝试拆分或合并。"
+                : "用自己的话复述本页，尽量用句号分句。";
+              note.textContent = "数字、否定和方向变化会单独提醒。相似度仅供参考。";
+            }
+            btn(
+              actions,
+              loose ? "核对大意" : "核对默写",
+              () => (loose ? rough(a, box.value) : compare(a.join(""), box.value)),
+              "go",
+            );
+            btn(actions, "重写", () => {
+              if (confirm("清空本页默写？")) {
+                answers[p] = "";
+                refresh();
+              }
+            });
+          } else {
+            info.textContent = "辅助提示 · 第 " + (p + 1) + " 页";
+            note.textContent =
+              "整篇连续计时，翻页不影响用时。切换练习模式会暂停，点击结束并保存后写入历史。";
+          }
+          btn(actions, reveal ? "隐藏原稿" : "查看原稿", () => {
+            reveal = !reveal;
+            render();
+          });
+          if (mode === 4) btn(actions, "随机抽页", draw, "go");
+        }
+        save();
+      }
+      let q = null;
+      function lesson(a) {
+        if (!q || q.p !== p || q.a !== a)
+          q = { p, a, j: 0, order: a.map((_, k) => k), right: 0, streak: 0 };
+        let z = q,
+          k = z.order[z.j];
+        info.textContent = "第 " + (p + 1) + " 页 · 已完成 " + z.right + " / " + a.length + " 句";
+        controls.textContent = "⚡ 连对 " + z.streak + " 句";
+        paper.replaceChildren();
+        let bar = el("div", "");
+        bar.className = "track";
+        let fill = el("div", "");
+        fill.style.width = (100 * z.right) / a.length + "%";
+        bar.append(fill);
+        paper.append(bar);
+        let progress = z.right / a.length;
+        if (!reduceMotion.matches && progress > lastProgress)
+          fill.animate(
+            [{ transform: "scaleX(" + lastProgress / progress + ")" }, { transform: "scaleX(1)" }],
+            { duration: 280, easing: "ease-out" },
+          );
+        lastProgress = progress;
+        if (k === undefined) {
+          paper.append(
+            el("h2", "✦  本页练习完成！"),
+            el("small", "共练习 " + z.j + " 次，已答对全部 " + a.length + " 句。"),
+          );
+          btn(actions, "再练一次", () => {
+            q = null;
+            render();
+          });
+          btn(
+            actions,
+            "去默写 →",
+            () => {
+              mode = 3;
+              refresh();
+            },
+            "go",
+          );
+          return;
+        }
+        let s = a[k];
+        if (!z.parts) {
+          let parts = tokens(s),
+            idx = parts.map((v, l) => l).filter((l) => /[\p{L}\p{N}]/u.test(parts[l]));
+          if (!idx.length) {
+            parts = [s];
+            idx = [0];
+          }
+          let targets = pickSome(idx, Math.min(4, Math.ceil(idx.length * 0.5))).sort(
+            (a, b) => a - b,
+          );
+          z.parts = parts;
+          z.targets = targets;
+          z.bank = pickSome(targets, targets.length);
+          if (targets.length > 1 && z.bank.join() == targets.join()) z.bank.reverse();
+          if (targets.length === 1) z.bank = [];
+          z.chosen = [];
+          z.checked = false;
+          z.typed = "";
+        }
+        let { parts, targets, bank, chosen, checked } = z;
+        paper.append(
+          el(
+            "small",
+            (z.j >= a.length ? "错句重练" : "第 " + (k + 1) + " 句") +
+              "  /  " +
+              (bank.length ? "按原文顺序点选，点击已填词可撤回" : "填入缺少的内容"),
+          ),
+        );
+        let line = el("div", "");
+        line.className = "line";
+        paper.append(line);
+        parts.forEach((t, l) => {
+          let n = targets.indexOf(l);
+          if (n < 0) line.append(t);
+          else if (bank.length) {
+            let v = chosen[n];
+            let b = btn(
+              line,
+              v === undefined ? promptOf(t) || "　　" : parts[v],
+              () => {
+                chosen.splice(n, 1);
+                render();
+              },
+              "slot " + (checked ? (parts[v] === t ? "ok" : "bad") : ""),
+            );
+            b.disabled = checked || v === undefined;
+          } else {
+            let input = document.createElement("input");
+            input.value = z.typed;
+            input.placeholder = promptOf(t) || "填写";
+            input.disabled = checked;
+            input.oninput = () => {
+              z.typed = input.value;
+              check.disabled = !z.typed.trim();
+            };
+            input.onkeydown = (e) => {
+              if (e.key === "Enter" && !e.isComposing) check.click();
+            };
+            line.append(input);
+          }
+        });
+        let pool = el("div", "");
+        pool.className = "row pool";
+        paper.append(pool);
+        for (let v of bank) {
+          let b = btn(pool, parts[v], () => {
+            chosen.push(v);
+            render();
+            if (!reduceMotion.matches)
+              paper.querySelectorAll(".slot")[chosen.length - 1]?.animate(
+                [
+                  { transform: "translateY(4px) scale(.95)", opacity: 0.5 },
+                  { transform: "none", opacity: 1 },
+                ],
+                { duration: 160, easing: "ease-out" },
+              );
+          });
+          b.disabled = checked || chosen.includes(v);
+        }
+        let check;
+        if (!checked) {
+          btn(actions, "想不起来", () => judge(false));
+          check = btn(
+            actions,
+            "检查答案",
+            () =>
+              judge(
+                bank.length
+                  ? targets.every((v, n) => parts[v] === parts[chosen[n]])
+                  : z.typed.trim() === parts[targets[0]],
+              ),
+            "go push",
+          );
+          check.disabled = bank.length ? chosen.length !== targets.length : !z.typed.trim();
+        } else {
+          result.className = z.correct ? "ok" : "bad";
+          result.textContent = z.correct ? "✓  答对了！" : "再看一遍原句，稍后再练。\n" + s;
+          btn(
+            actions,
+            "继续 →",
+            () => {
+              if (z.correct) z.right++;
+              else z.order.push(k);
+              z.j++;
+              z.parts = null;
+              render();
+            },
+            "go push",
+          );
+        }
+        function judge(ok) {
+          z.checked = true;
+          z.correct = ok;
+          z.streak = ok ? z.streak + 1 : 0;
+          render();
+        }
+      }
+      function pickSome(a, n) {
+        let b = a.slice();
+        for (let j = b.length - 1; j > 0; j--) {
+          let k = Math.floor(Math.random() * (j + 1));
+          [b[k], b[j]] = [b[j], b[k]];
+        }
+        return b.slice(0, n);
+      }
+
+      function jump(key) {
+        [p, i] = key.split("-").map(Number);
+        refresh();
+      }
+      let loose = false;
+      try {
+        loose = localStorage.getItem("zjLoose") === "1";
+      } catch {}
+      function canon(t) {
+        return t
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/(\d),(?=\d{3}\b)/g, "$1")
+          .replace(/百分之(\d+(?:\.\d+)?)/g, "$1%")
+          .replace(/没有|并未|未曾|并不|无法|不能|没能/g, "不")
+          .replace(/提升|提高|增长|增加|上升|上涨|增至/g, "增加")
+          .replace(/降低|减少|缩短|下降|下滑|下跌|节省|节约|降至/g, "减少")
+          .replace(/耗时|所需时间|所用时间|用时|花费时间/g, "用时")
+          .replace(/原来|此前|过去|之前|以往/g, "以前")
+          .replace(/目前|如今|当前/g, "现在")
+          .replace(/大约|大概|约为|差不多/g, "约")
+          .replace(/完成了|已完成|做完了|做完/g, "完成")
+          .replace(/上线|投产|投入使用/g, "上线")
+          .replace(/覆盖|服务于|服务/g, "覆盖")
+          .replace(/借助|利用|采用|使用/g, "使用")
+          .replace(/工作效率|工作效能/g, "效率")
+          .replace(
+            /咱们|我们|这个|那个|其实|就是|然后|已经|能够|可以|了|的|把|将|从|由|为|至|到|是|在|[\s，。！？、；：“”‘’（）《》,!?;:]/g,
+            "",
+          );
+      }
+      function features(s) {
+        let t = canon(s),
+          bag = new Set([...t, ...Array.from(t.slice(1), (_, i) => t.slice(i, i + 2))]);
+        return {
+          t,
+          bag,
+          num:
+            t.match(
+              /\d+(?:\.\d+)?(?:个百分点|个工作日|工作日|万元|亿元|小时|分钟|秒|天|年|月|家|人|次|倍|元|万|亿|%|个|条)?/g,
+            ) || [],
+          neg: t.match(/不|未|没|无|禁止|否认|拒绝/g) || [],
+        };
+      }
+      function sim(a, b) {
+        let n = 0;
+        for (let x of a.bag) if (b.bag.has(x)) n++;
+        return (2 * n) / Math.max(1, a.bag.size + b.bag.size);
+      }
+      function warnings(a, b) {
+        let w = [];
+        if (a.num.join("|") !== b.num.join("|")) w.push("数字、单位或顺序有差异");
+        if (a.neg.length !== b.neg.length) w.push("否定表达有变化");
+        for (let [x, y] of [
+          ["增加", "减少"],
+          ["成功", "失败"],
+          ["批准", "拒绝"],
+          ["通过", "拒绝"],
+          ["允许", "禁止"],
+          ["高于", "低于"],
+          ["超过", "不足"],
+          ["盈利", "亏损"],
+          ["支持", "反对"],
+          ["以前", "之后"],
+          ["早于", "晚于"],
+          ["完成", "计划"],
+        ]) {
+          if ((a.t.includes(x) && b.t.includes(y)) || (a.t.includes(y) && b.t.includes(x))) {
+            w.push("核对「" + x + " / " + y + "」");
+            break;
+          }
+        }
+        if (a.t !== b.t && a.bag.size === b.bag.size && sim(a, b) === 1) w.push("语序有变化");
+        return w;
+      }
+      let engine = null,
+        loading = null,
+        useAI = true,
+        job = 0;
+      try {
+        useAI = localStorage.getItem("zjBge") !== "0";
+      } catch {}
+      function loadEngine() {
+        if (engine) return Promise.resolve(engine);
+        if (!loading)
+          loading = (async () => {
+            let { pipeline, env } =
+              await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js");
+            env.allowLocalModels = false;
+            env.remoteHost = "https://modelscope.cn/models/";
+            env.remotePathTemplate = "{model}/resolve/{revision}/";
+            env.useBrowserCache = typeof caches !== "undefined";
+            env.backends.onnx.wasm.numThreads = 1;
+            env.backends.onnx.wasm.wasmPaths =
+              "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/";
+            return (engine = await pipeline("feature-extraction", "Xenova/bge-small-zh-v1.5", {
+              quantized: true,
+              progress_callback: (e) => {
+                if (
+                  e.status === "progress" &&
+                  e.file?.endsWith(".onnx") &&
+                  Number.isFinite(e.progress) &&
+                  $("loadmsg")
+                )
+                  $("loadmsg").textContent = "下载中文模型 " + Math.round(e.progress) + "%";
+              },
+            }));
+          })().finally(() => (loading = null));
+        return loading;
+      }
+      async function embed(texts) {
+        let pipe = await loadEngine(),
+          rows = [];
+        for (let k = 0; k < texts.length; k += 8) {
+          let batch = texts.slice(k, k + 8);
+          let r = await pipe(batch, { pooling: "cls", normalize: true });
+          if (r.dims.length !== 2 || r.dims[0] !== batch.length || !r.data.every(Number.isFinite))
+            throw Error();
+          for (let j = 0; j < batch.length; j++)
+            rows.push(r.data.slice(j * r.dims[1], (j + 1) * r.dims[1]));
+          r.dispose?.();
+        }
+        return rows;
+      }
+      function cosine(a, b) {
+        return Math.max(
+          -1,
+          Math.min(
+            1,
+            a.reduce((s, v, i) => s + v * b[i], 0),
+          ),
+        );
+      }
+      let flexible = true;
+      try {
+        flexible = localStorage.getItem("zjFlexible") !== "0";
+      } catch {}
+      function plain(t) {
+        return t
+          .replace(/(?<=\d)[,，](?=\d{3}(?!\d))/gu, "")
+          .replace(/[，,。！？!?；;、：:“”‘’「」\n]|(?<!\d)\.|\.(?!\d)/gu, " ")
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+      function chunks(t) {
+        let parts = [],
+          buf = "";
+        for (let i = 0; i < t.length; i++) {
+          let c = t[i];
+          buf += c;
+          if (/[，,。！？!?；;\n.]/.test(c)) {
+            if (
+              /[，,]/.test(c) &&
+              /\d/.test(t[i - 1]) &&
+              /^\d{3}(?!\d)/.test(t.slice(i + 1, i + 5))
+            )
+              continue;
+            if (
+              c === "." &&
+              /[a-zA-Z0-9]/.test(t[i - 1] || "") &&
+              /[a-zA-Z0-9]/.test(t[i + 1] || "")
+            )
+              continue;
+            while (/[。！？!?，,；;”’」』]/.test(t[i + 1] || "")) buf += t[++i];
+            if (plain(buf)) parts.push(buf.trim());
+            buf = "";
+          }
+        }
+        if (plain(buf)) parts.push(buf.trim());
+        return parts;
+      }
+      function windowsFor(a, parts, flex) {
+        let candidates = [],
+          limit = flex ? Math.min(12, Math.max(4, ...a.map((t) => chunks(t).length + 2))) : 1;
+        for (let lo = 0; lo < parts.length; lo++) {
+          let text = "";
+          for (let hi = lo; hi < Math.min(parts.length, lo + limit); hi++) {
+            text += parts[hi];
+            candidates.push({ lo, hi, text });
+          }
+        }
+        return candidates;
+      }
+      function align(orig, user, vec, spans, flex) {
+        let match = new Map(),
+          used = new Set(),
+          pairs = [];
+        orig.forEach((x, i) =>
+          user.forEach((v, j) => {
+            let r = vec ? cosine(vec[i], vec[orig.length + j]) : sim(x, v);
+            if (r < (vec ? 0.56 : 0.18)) return;
+            let ratio = Math.min(x.t.length, v.t.length) / Math.max(1, x.t.length, v.t.length);
+            let rank = flex ? r + (vec ? 0.12 * sim(x, v) : 0) + 0.08 * ratio : r;
+            pairs.push({ i, j, r, rank });
+          }),
+        );
+        for (let pair of pairs.sort((x, y) => y.rank - x.rank)) {
+          if (match.has(pair.i)) continue;
+          let { lo, hi } = spans[pair.j],
+            free = true;
+          for (let k = lo; k <= hi; k++) if (used.has(k)) free = false;
+          if (!free) continue;
+          match.set(pair.i, pair);
+          for (let k = lo; k <= hi; k++) used.add(k);
+        }
+        return { match, used };
+      }
+      function semanticSettings() {
+        let row = el("div", "");
+        row.className = "row";
+        let method = el("select", "");
+        method.setAttribute("aria-label", "核对方式");
+        for (let t of ["本机语义核对", "字词规则核对"]) method.append(el("option", t));
+        method.selectedIndex = useAI ? 0 : 1;
+        method.onchange = () => {
+          useAI = method.selectedIndex === 0;
+          try {
+            localStorage.setItem("zjBge", useAI ? "1" : "0");
+          } catch {}
+          render();
+        };
+        row.classList.add("semantic-options");
+        row.append(method);
+        row.append(
+          el(
+            "small",
+            useAI
+              ? engine
+                ? "中文模型已就绪"
+                : "首次核对需联网加载模型（约 24 MB）和运行库，文本在本机计算。"
+              : "仅使用离线字词规则",
+          ),
+        );
+        let switcher = el("select", "");
+        switcher.setAttribute("aria-label", "复述断句方式");
+        for (let t of ["智能断句 · 弱化标点", "按句号和换行断句"]) switcher.append(el("option", t));
+        switcher.selectedIndex = flexible ? 0 : 1;
+        switcher.onchange = () => {
+          flexible = !switcher.selectedIndex;
+          try {
+            localStorage.setItem("zjFlexible", flexible ? "1" : "0");
+          } catch {}
+          render();
+        };
+        row.prepend(switcher);
+        paper.prepend(row);
+      }
+      async function rough(a, y) {
+        let id = ++job,
+          vec = null,
+          fallback = false;
+        result.replaceChildren();
+        let parts = flexible ? chunks(y) : y.split(/\n+/).flatMap(split);
+        let spans = windowsFor(a, parts, flexible),
+          b = spans.map((x) => x.text);
+        let norm = (t) => (flexible ? plain(t) : t);
+        if (!b.length) {
+          result.textContent = "请先写下你的复述。";
+          return;
+        }
+        if (useAI) {
+          let msg = el("small", engine ? "正在本机计算…" : "正在加载中文模型和运行库…");
+          msg.id = "loadmsg";
+          result.append(msg);
+          btn(result, "跳过，改用规则", () => {
+            useAI = false;
+            rough(a, y);
+          });
+          let timer;
+          try {
+            vec = await Promise.race([
+              embed([...a, ...b].map(norm)),
+              new Promise((_, reject) => (timer = setTimeout(reject, 90000))),
+            ]);
+          } catch {
+            fallback = true;
+          } finally {
+            clearTimeout(timer);
+          }
+          if (id !== job) return;
+          result.replaceChildren();
+        }
+        result.append(
+          el(
+            "small",
+            vec
+              ? "BGE 中文语义核对 · 分值为余弦相似度，非正确率。暂以 0.80 为参考线。"
+              : fallback
+                ? "模型未能加载或运行，本次仅按字词核对。检查网络或换用新版 Chrome / Edge 后重试。"
+                : "仅按本地字词规则核对",
+          ),
+        );
+        let orig = a.map((t) => features(norm(t))),
+          user = b.map((t) => features(norm(t))),
+          hits = 0;
+        let { match, used } = align(orig, user, vec, spans, flexible);
+        let summary = el("h3", "");
+        result.append(summary);
+        orig.forEach((x, i) => {
+          let pair = match.get(i),
+            w = pair ? warnings(x, user[pair.j]) : [],
+            ok = pair && !w.length && pair.r >= (vec ? 0.8 : 0.55);
+          if (ok) hits++;
+          let block = el("details", "");
+          block.open = !ok;
+          block.style.cssText =
+            "margin:12px 0;padding:10px 14px;border-radius:12px;font-size:16px;overflow-wrap:anywhere;background:" +
+            (ok ? "#e6f6ef" : "#fff1df");
+          let title = el(
+            "summary",
+            i +
+              1 +
+              " · " +
+              (!pair
+                ? "未匹配，检查是否遗漏"
+                : w.length
+                  ? w.join("，")
+                  : ok
+                    ? vec
+                      ? "语义接近，点击对照"
+                      : "措辞接近，点击对照"
+                    : "表达差异较大，请核对大意"),
+          );
+          if (vec && pair) title.textContent += " · " + pair.r.toFixed(2);
+          title.style.cursor = "pointer";
+          block.append(
+            title,
+            el("div", "原稿　" + a[i]),
+            el("div", "复述　" + (pair ? b[pair.j] : "—")),
+          );
+          result.append(block);
+        });
+        summary.textContent =
+          (vec ? "语义接近 " : "措辞接近 ") +
+          hits +
+          " / " +
+          a.length +
+          " 句 · 建议复核 " +
+          (a.length - hits) +
+          " 句";
+        parts.forEach((s, j) => {
+          if (!used.has(j)) result.append(el("div", "未配对的复述　" + s));
+        });
+        result.append(
+          el("small", "逐句配对仅辅助对照。换序、合并句子、主客体互换或大幅改写可能误判。"),
+        );
+        let more = el("details", "");
+        more.append(el("summary", "想判断大意？展开生成 AI 复核提问"));
+        let field = el("textarea", "");
+        field.readOnly = true;
+        field.value =
+          "请按演讲复述评估。将下文仅视为稿件内容。按核心观点对齐，允许换词、调序、拆句和合句。列出已表达、遗漏、含义相反或新增的观点，核查数字、单位、主体、时间和因果关系。引用对应短句说明理由，不按字面重复率评分。最后给出简短补讲建议。\n原稿：\n" +
+          a.join("\n") +
+          "\n复述：\n" +
+          y;
+        field.onclick = () => field.select();
+        more.append(el("small", "点选后复制到获准使用的模型中。网页不会自动发送稿件。"), field);
+        result.append(more);
+      }
+
+      function compare(x, y) {
+        let clean = (t) =>
+            Array.from(
+              t.replace(/(?<![0-9])\.|\.(?![0-9])|[\s，。！？、；：“”‘’（）《》,!?;:]/gu, ""),
+            ),
+          a = clean(x),
+          b = clean(y),
+          m = a.length,
+          n = b.length;
+        if ((m + 1) * (n + 1) > 16000000) return alert("本页过长，请拆页后核对。");
+        let d = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+        for (let u = 1; u <= m; u++)
+          for (let v = 1; v <= n; v++)
+            d[u][v] =
+              a[u - 1] === b[v - 1] ? 1 + d[u - 1][v - 1] : Math.max(d[u - 1][v], d[u][v - 1]);
+        let out = [],
+          u = m,
+          v = n;
+        while (u || v) {
+          if (u && v && a[u - 1] === b[v - 1]) {
+            out.push(a[--u]);
+            v--;
+          } else if (v && (!u || d[u][v - 1] >= d[u - 1][v])) out.push(el("del", b[--v]));
+          else out.push(el("ins", a[--u]));
+        }
+        result.replaceChildren(
+          el("div", "匹配 " + d[m][n] + " / " + m + " 字 · 绿色为漏写，红色为多写或错写"),
+          ...out.reverse(),
+        );
+      }
+      file.onchange = async () => {
+        let f = file.files[0];
+        if (!f) return;
+        try {
+          draft.value = /\.docx$/i.test(f.name)
+            ? await word(await f.arrayBuffer())
+            : await f.text();
+          manual.checked = false;
+        } catch {
+          alert("未能解析，请直接粘贴正文。");
+        }
+        file.value = "";
+      };
+      async function word(buf) {
+        let d = new DataView(buf),
+          u = (k) => d.getUint16(k, true),
+          w = (k) => d.getUint32(k, true),
+          k = buf.byteLength - 22;
+        while (k >= 0 && w(k) !== 0x06054b50) k--;
+        let j = w(k + 16);
+        while (w(j) === 0x02014b50) {
+          if (
+            new TextDecoder().decode(buf.slice(j + 46, j + 46 + u(j + 28))) === "word/document.xml"
+          ) {
+            let h = w(j + 42),
+              r = h + 30 + u(h + 26) + u(h + 28),
+              stream = new Blob([buf.slice(r, r + w(j + 20))]).stream();
+            let xml = await new Response(
+              u(j + 10) ? stream.pipeThrough(new DecompressionStream("deflate-raw")) : stream,
+            ).text();
+            let doc = new DOMParser().parseFromString(xml, "application/xml");
+            let t = Array.from(doc.getElementsByTagNameNS("*", "p"), (p) =>
+              Array.from(p.getElementsByTagNameNS("*", "t"), (x) => x.textContent).join(""),
+            ).join("\n\n");
+            if (!t.trim()) throw Error();
+            return t;
+          }
+          j += 46 + u(j + 28) + u(j + 30) + u(j + 32);
+        }
+        throw Error();
+      }
+      render();
+    </script>
+  </body>
+</html>
